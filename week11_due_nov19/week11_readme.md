@@ -10,3 +10,4 @@ Loading data
 
 ## Assignment
 Assignment 10: Data Visualization (Due Nov 19)
+using your week's worth of collected data, visualize or sonify it in a unique and creative way.
