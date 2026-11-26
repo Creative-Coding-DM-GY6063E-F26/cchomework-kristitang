@@ -4,160 +4,89 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Plotter Drawings</title>
+  <link rel="stylesheet" href="../../ui/desktop.css">
   <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: #008080;
-      font-family: Tahoma, "MS Sans Serif", sans-serif;
-      font-size: 12px;
-      color: #000;
-    }
-    .watermark {
-      position: fixed;
-      right: 16px;
-      bottom: 16px;
-      z-index: 0;
-      font-family: Tahoma, "MS Sans Serif", sans-serif;
-      font-size: 20px;
-      font-weight: bold;
-      letter-spacing: 0.04em;
-      color: rgba(255, 255, 255, 0.34);
-      text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.28);
-      text-decoration: none;
-    }
-    .nav {
-      position: fixed;
-      top: 8px;
-      left: 8px;
-      z-index: 10;
-    }
-    .nav a,
-    .close {
-      color: #000;
-      background: #c0c0c0;
-      text-decoration: none;
-      border: 2px solid;
-      border-color: #fff #404040 #404040 #fff;
-      font-family: inherit;
-      font-weight: bold;
-    }
-    .nav a { padding: 2px 8px; }
+    /* same layout as the gallery: icons on the left, windows right-aligned */
     .desktop {
       display: flex;
       flex-wrap: wrap;
-      gap: 18px;
+      gap: 12px;
+      justify-content: flex-end;
       align-content: flex-start;
-      padding: 48px 18px 24px;
+      align-items: flex-start;
+      padding: 12px 14px 48px 100px;
     }
-    .thumb,
-    .viewer-win {
-      background: #c0c0c0;
-      padding: 2px;
-      border: 2px solid;
-      border-color: #fff #404040 #404040 #fff;
-      box-shadow: 1px 1px 0 #000;
-    }
-    .thumb {
+    .card { width: min-content; }
+    .card .client {
       position: relative;
-      z-index: 1;
-      width: min(280px, calc(100vw - 36px));
-      padding: 0;
-      text-align: left;
-      cursor: pointer;
-    }
-    .titlebar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: #000080;
-      color: #fff;
-      font-weight: bold;
-      padding: 3px 4px 3px 6px;
-    }
-    .titlebar span {
-      flex: 1;
-      min-width: 0;
+      width: 198px;
+      height: 264px;
+      margin-top: 2px;
       overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      padding: 0;
     }
-    .thumb img,
-    .thumb video {
+    .card img {
       display: block;
       width: 100%;
-      height: 360px;
+      height: 100%;
       object-fit: cover;
-      object-position: center;
-      background: #808080;
-      border: 2px solid;
-      border-color: #808080 #fff #fff #808080;
-      pointer-events: none;
     }
+    .card .open { position: absolute; inset: 0; cursor: default; }
     .viewer {
       position: fixed;
-      inset: 0;
-      z-index: 30;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      background: rgba(0, 64, 64, 0.45);
-    }
-    .viewer[hidden] { display: none; }
-    .viewer-win {
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, calc(-50% - var(--taskbar-h) / 2));
+      z-index: 500;
       display: flex;
       flex-direction: column;
-      max-width: calc(100vw - 32px);
-      max-height: calc(100vh - 32px);
+      max-width: calc(100vw - 24px);
     }
-    .close {
-      flex: none;
-      width: 18px;
-      height: 16px;
-      padding: 0;
-      line-height: 12px;
-      text-align: center;
-      cursor: pointer;
-    }
-    .viewer-win img,
-    .viewer-win video {
+    .viewer .sunken { margin-top: 2px; background: #000; }
+    .viewer img, .viewer video {
       display: block;
-      max-width: min(920px, calc(100vw - 48px));
-      max-height: calc(100vh - 88px);
+      max-width: min(920px, calc(100vw - 40px));
+      max-height: calc(100vh - var(--taskbar-h) - 90px);
       width: auto;
       height: auto;
       object-fit: contain;
-      background: #808080;
-      border: 2px solid;
-      border-color: #808080 #fff #fff #808080;
+    }
+    .viewer [hidden] { display: none; }
+    @media (max-width: 700px) {
+      .desktop { padding: 10px 10px 48px; justify-content: center; }
     }
   </style>
 </head>
-<body>
-  <a class="watermark" href="https://kristitang.com">kristitang.com</a>
-  <nav class="nav"><a href="../../gallery.html">Gallery</a></nav>
-  <div class="desktop" id="drawings"></div>
-  <div class="viewer" id="viewer" hidden>
-    <section class="viewer-win">
-      <div class="titlebar">
-        <span id="viewer-title"></span>
-        <button type="button" class="close" id="viewer-close">X</button>
+<body class="os">
+  <nav class="desk-icons">
+    <a class="desk-icon" href="../../gallery.html">
+      <img src="../icons/folder.png" alt="">
+      <span>Gallery</span>
+    </a>
+  </nav>
+  <main class="desktop" id="files"></main>
+
+  <section class="window viewer" id="viewer" hidden>
+    <div class="title-bar">
+      <div class="title-bar-text" id="viewer-title"></div>
+      <div class="title-bar-controls">
+        <button type="button" aria-label="Close"></button>
       </div>
+    </div>
+    <div class="sunken">
       <img id="viewer-image" alt="" hidden>
       <video id="viewer-video" controls playsinline hidden></video>
-    </section>
-  </div>
+    </div>
+  </section>
+
   <script>
-    const drawings = [
+    const files = [
       "IMG_3926.jpg",
       "IMG_3929.jpg",
       "IMG_3934.jpg",
       "IMG_3918.jpg",
       "IMG_4340.jpg",
-        "IMG_4343.jpg",
+      "IMG_4343.jpg",
       "IMG_3931.MOV",
       "IMG_4348.mov"
     ];
@@ -165,7 +94,9 @@
       "IMG_3931.MOV": "IMG_3931.jpg",
       "IMG_4348.mov": "IMG_4348.jpg"
     };
-    const list = document.getElementById("drawings");
+    const pretty = false;
+
+    const list = document.getElementById("files");
     const viewer = document.getElementById("viewer");
     const viewerImage = document.getElementById("viewer-image");
     const viewerVideo = document.getElementById("viewer-video");
@@ -175,8 +106,14 @@
       return /\.(mov|mp4|webm)$/i.test(name);
     }
 
-    function openPhoto(name) {
-      viewerTitle.textContent = name;
+    function labelFor(name) {
+      if (!pretty) return name;
+      const words = name.replace(/\.[^.]+$/, "").replace(/-/g, " ");
+      return words.charAt(0).toUpperCase() + words.slice(1);
+    }
+
+    function openFile(name) {
+      viewerTitle.textContent = labelFor(name);
       if (isVideo(name)) {
         viewerImage.hidden = true;
         viewerImage.removeAttribute("src");
@@ -189,40 +126,60 @@
         viewerVideo.hidden = true;
         viewerImage.hidden = false;
         viewerImage.src = name;
-        viewerImage.alt = name;
+        viewerImage.alt = labelFor(name);
       }
       viewer.hidden = false;
+      viewer.style.translate = "";
+      Desktop.focus(viewer);
     }
 
-    function closePhoto() {
-      viewer.hidden = true;
+    // the viewer's X hides it; stop any video when that happens
+    viewer.addEventListener("window-close", () => {
       viewerVideo.pause();
       viewerVideo.removeAttribute("src");
       viewerVideo.load();
       viewerImage.removeAttribute("src");
-    }
-
-    drawings.forEach(function (name) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "thumb";
-      const title = document.createElement("div");
-      title.className = "titlebar";
-      const text = document.createElement("span");
-      text.textContent = name;
-      title.appendChild(text);
-      const media = document.createElement("img");
-      media.src = posters[name] || name;
-      media.alt = name;
-      button.appendChild(title);
-      button.appendChild(media);
-      button.addEventListener("click", function () {
-        openPhoto(name);
-      });
-      list.appendChild(button);
     });
 
-    document.getElementById("viewer-close").addEventListener("click", closePhoto);
+    // each photo is a window like the gallery cards: title bar, picture, status bar underneath
+    files.forEach((name) => {
+      const card = document.createElement("section");
+      card.className = "window card";
+      card.innerHTML = `
+        <div class="title-bar">
+          <div class="title-bar-text"></div>
+          <div class="title-bar-controls">
+            <button type="button" aria-label="Minimize"></button>
+            <button type="button" aria-label="Maximize" title="Open"></button>
+            <button type="button" aria-label="Close"></button>
+          </div>
+        </div>
+        <div class="client sunken gray">
+          <img alt="">
+          <a class="open" href="#"></a>
+        </div>
+        <div class="status-bar">
+          <div class="status-bar-field">Click to open</div>
+          <div class="status-bar-field fit"></div>
+        </div>`;
+      card.querySelector(".title-bar-text").textContent = labelFor(name);
+      card.querySelector("img").src = posters[name] || name;
+      card.querySelector("img").alt = labelFor(name);
+      card.querySelector(".fit").textContent = isVideo(name) ? "Video" : "Photo";
+      const open = card.querySelector(".open");
+      open.setAttribute("aria-label", "Open " + labelFor(name));
+      open.addEventListener("click", (e) => {
+        e.preventDefault();
+        openFile(name);
+      });
+      // the maximize button opens the viewer too
+      card.querySelector('[aria-label="Maximize"]').addEventListener("click", (e) => {
+        e.stopImmediatePropagation();
+        openFile(name);
+      });
+      list.appendChild(card);
+    });
   </script>
+  <script src="../../ui/desktop.js"></script>
 </body>
 </html>

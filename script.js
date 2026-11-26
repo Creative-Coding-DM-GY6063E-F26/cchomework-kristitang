@@ -40,88 +40,41 @@ function draw() {
 }
 
 function buildShell() {
+  // the window/taskbar look comes from ui/desktop.css and ui/desktop.js
   const style = document.createElement("style");
   style.textContent = `
-    body { margin: 0; background: #008080; }
     canvas { position: fixed; inset: 0; z-index: 0; }
-    .msgbox, .msgbox p {
-      font-family: Tahoma, "MS Sans Serif", sans-serif;
-      font-size: 15px;
-      font-weight: normal;
-      font-style: normal;
-      line-height: 1.35;
-    }
     .desk {
       position: relative;
       z-index: 1;
       min-height: 100vh;
-      padding-bottom: 64px;
     }
     .msgbox {
       position: absolute;
-      background: #c0c0c0;
-      color: #000;
-      padding: 2px;
-      border: 2px solid;
-      border-color: #fff #404040 #404040 #fff;
-      box-shadow: 1px 1px 0 #000;
       animation: comeOut 0.12s linear;
     }
     @keyframes comeOut {
       from { transform: translate(10px, 14px); }
       to { transform: none; }
     }
-    .titlebar {
-      background: #000080;
-      color: #fff;
-      font-weight: bold;
-      padding: 3px 6px;
-    }
-    .sheet {
+    .msgbox .sheet {
       display: flex;
       align-items: flex-start;
-      padding: 12px 12px 10px;
+      gap: 14px;
+      padding: 12px 10px 4px 8px;
     }
-    .mark {
-      flex: none;
-      width: 32px;
-      height: 32px;
-      margin: 2px 12px 0 2px;
-      border-radius: 50%;
-      background: #000080;
-      color: #fff;
-      font-family: "Times New Roman", serif;
-      font-size: 22px;
-      font-style: italic;
-      font-weight: bold;
-      line-height: 32px;
-      text-align: center;
-    }
-    .copy { flex: 1; min-width: 0; }
-    .msgbox p { margin: 0 0 8px; }
-    .who { text-align: right; margin-bottom: 0; }
+    .msgbox .mark { flex: none; width: 32px; height: 32px; }
+    .msgbox .copy { flex: 1; min-width: 0; font-size: 12px; line-height: 1.4; }
+    .msgbox p { margin: 0 0 6px; }
+    .msgbox .who { text-align: right; margin-bottom: 0; }
+    .msgbox .actions { text-align: center; padding: 6px 0 8px; }
     a.enter {
       position: fixed;
       z-index: 50;
       left: 50%;
-      bottom: 18px;
+      bottom: calc(var(--taskbar-h) + 16px);
       transform: translateX(-50%);
-      font-family: Tahoma, "MS Sans Serif", sans-serif;
-      font-size: 15px;
-      font-weight: normal;
-      color: #000;
-      background: #c0c0c0;
-      text-decoration: none;
-      min-width: 86px;
-      padding: 4px 18px 5px;
-      border: 2px solid;
-      border-color: #fff #404040 #404040 #fff;
-      box-shadow: 1px 1px 0 #000;
-      text-align: center;
-    }
-    a.enter:active {
-      border-color: #404040 #fff #fff #404040;
-      box-shadow: none;
+      min-width: 110px;
     }
   `;
   document.head.appendChild(style);
@@ -132,56 +85,70 @@ function buildShell() {
 
   const inWeekFolder = location.pathname.indexOf("week2_due_sep17") !== -1;
   const enter = document.createElement("a");
-  enter.className = "enter";
+  enter.className = "enter btn default";
   enter.href = inWeekFolder ? "../gallery.html" : "gallery.html";
   enter.textContent = "Enter";
   document.body.appendChild(enter);
+
+  // go to the gallery on its own after 10 seconds (clicking Enter still skips the wait)
+  let secondsLeft = 10;
+  enter.textContent = "Enter (" + secondsLeft + ")";
+  const countdown = setInterval(() => {
+    secondsLeft -= 1;
+    enter.textContent = "Enter (" + secondsLeft + ")";
+    if (secondsLeft <= 0) {
+      clearInterval(countdown);
+      location.href = enter.href;
+    }
+  }, 1000);
 }
+
+// information icon drawn as a small SVG (blue speech bubble with an "i")
+const infoIcon = "data:image/svg+xml," + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">' +
+  '<path d="M16 2C8 2 2 7.5 2 14c0 4 2.3 7.5 6 9.7L6 30l7-5c1 .2 2 .3 3 .3 8 0 14-5.5 14-11.3S24 2 16 2z" fill="#fff" stroke="#000" stroke-width="1.2"/>' +
+  '<circle cx="16" cy="14" r="9" fill="#1084d0"/><rect x="14.5" y="12" width="3" height="7.5" fill="#fff"/><rect x="14.5" y="7.5" width="3" height="3" fill="#fff"/></svg>'
+);
 
 function addQuoteBox(index) {
   const item = quotes[index];
-  const box = document.createElement("div");
-  box.className = "msgbox";
-
+  const box = document.createElement("section");
+  box.className = "window msgbox";
   box.style.zIndex = String(2 + index);
 
-  const title = document.createElement("div");
-  title.className = "titlebar";
-  title.textContent = "Creative Coding";
+  const words = item.text.trim().replace(/[\u201c\u201d"]/g, "");
+  box.innerHTML = `
+    <div class="title-bar">
+      <div class="title-bar-text">Creative Coding</div>
+      <div class="title-bar-controls"><button type="button" aria-label="Close"></button></div>
+    </div>
+    <div class="sheet">
+      <img class="mark" alt="" src="${infoIcon}">
+      <div class="copy">
+        <p>Creative Coding is.....</p>
+        <p class="line"></p>
+        <p class="who"></p>
+      </div>
+    </div>
+    <div class="actions"><button type="button" class="btn default">OK</button></div>`;
+  box.querySelector(".line").textContent = "\u201c" + words + "\u201d";
+  box.querySelector(".who").textContent = "-" + item.source;
+  box.querySelector(".actions .btn").addEventListener("click", () => {
+    box.hidden = true;
+  });
 
-  const sheet = document.createElement("div");
-  sheet.className = "sheet";
-
-  const mark = document.createElement("div");
-  mark.className = "mark";
-  mark.setAttribute("aria-hidden", "true");
-  mark.textContent = "i";
-
-  const copy = document.createElement("div");
-  copy.className = "copy";
-
-  const lead = document.createElement("p");
-  lead.textContent = "Creative Coding is.....";
-
-  const line = document.createElement("p");
-  const words = item.text.trim().replace(/[“”"]/g, "");
-  line.textContent = "\u201c" + words + "\u201d";
-
-  const who = document.createElement("p");
-  who.className = "who";
-  who.textContent = "-" + item.source;
-
-  copy.append(lead, line, who);
-  sheet.append(mark, copy);
-  box.append(title, sheet);
   document.querySelector(".desk").appendChild(box);
+  if (window.Desktop) {
+    window.Desktop.setupWindows();
+    window.Desktop.focus(box);
+  }
   placeQuoteBoxes();
 }
 
 function placeQuoteBoxes() {
   const boxes = document.querySelectorAll(".msgbox");
   const margin = 12;
-  const boxWidth = Math.min(420, windowWidth - margin * 2);
+  const boxWidth = Math.min(380, windowWidth - margin * 2);
 
   boxes.forEach((box, i) => {
     box.style.width = boxWidth + "px";
@@ -194,7 +161,7 @@ function placeQuoteBoxes() {
     }
     if (box.dataset.placed === "1") return;
     const maxX = Math.max(margin, windowWidth - w - margin);
-    const maxY = Math.max(margin, windowHeight - h - 72);
+    const maxY = Math.max(margin, windowHeight - h - 96);
     box.style.left = (margin + Math.random() * (maxX - margin)) + "px";
     box.style.top = (margin + Math.random() * (maxY - margin)) + "px";
     box.dataset.placed = "1";

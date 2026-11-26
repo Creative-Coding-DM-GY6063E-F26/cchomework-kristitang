@@ -1,7 +1,9 @@
+//@kristitang-dev
+//Below are the dataset
 const diary = {
   title: "One Week, Logged",
   collected: "Nov 10 - Nov 16",
-  units: {
+  units: { //Key + Value pairs for the units of measurement for each metric(e.g., sleep, coffee, steps, screen are keys, and their corresponding units are the values)
     sleep: "hours of sleep",
     coffee: "cups of coffee",
     steps: "steps",
@@ -29,8 +31,9 @@ const diary = {
   ]
 };
 
+//Global variables for the visualization
 const baseFreq = 220;
-const scale = [1, 9 / 8, 5 / 4, 4 / 3, 3 / 2, 5 / 3, 15 / 8, 2];
+const scale = [1, 9 / 8, 5 / 4, 4 / 3, 3 / 2, 5 / 3, 15 / 8, 2];//Musical scale ratios?
 
 let blooms = [];
 let sparks = [];
@@ -39,18 +42,19 @@ let sorted = false;
 let spotlight = 0;
 let osc;
 let caption;
-let metricMenu;
+let metricMenu;//Create a dropdown menu for selecting the metric to visualize
 
 function setup() {
   createCanvas(600, 600);
   colorMode(HSB, 360, 100, 100, 100);
 
-  createElement("h2", `${diary.title} (${diary.collected})`);
+  createElement("h2", `${diary.title} (${diary.collected})`);//Create titles
 
   let activeDays = diary.days.filter((d) => d.steps >= diary.goals.steps);
-  createP(`${activeDays.length} of ${diary.days.length} days hit ${diary.goals.steps} steps`);
+  createP(`${activeDays.length} of ${diary.days.length} days hit ${diary.goals.steps} steps`); //Show active/current day
 
-  metricMenu = createSelect();
+  metricMenu = createSelect(); //Creates a dropdown menu <select> element. 
+  //Also, create functions are dumb functions that create HTML elements and return a reference to the created element, allowing you to manipulate it further if needed.
   Object.keys(diary.units).forEach((key) => metricMenu.option(key));
   metricMenu.selected(metric);
   metricMenu.changed(() => {
@@ -58,16 +62,17 @@ function setup() {
     buildBlooms();
   });
 
-  caption = createP("");
+  caption = createP("");//initalize
 
-  osc = new p5.Oscillator("triangle");
+  osc = new p5.Oscillator("triangle"); //Oscillator is a wave generator that produces sound waves. 
+  //The "triangle" argument specifies the waveform type, which is a triangle wave in this case.
   osc.amp(0);
 
   buildBlooms();
 
   setInterval(() => {
     spotlight = (spotlight + 1) % blooms.length;
-  }, 2500);
+  }, 2500); //change spotlight every 2.5s
 }
 
 function draw() {
@@ -90,7 +95,8 @@ function draw() {
   caption.html(shown.entry.day + ": " + shown.entry[metric] + " " + diary.units[metric]);
 }
 
-function buildBlooms() {
+function buildBlooms() {// Create DayBloom objects for each diary entry, using the current metric and sorting if necessary.
+  //It's constructed by mapping each diary entry to a DayBloom object
   let range = metricRange(metric);
   let entries = diary.days;
   if (sorted) {
@@ -98,9 +104,10 @@ function buildBlooms() {
     entries.forEach((entry) => {
       copy.push(entry);
     });
-    copy.sort((a, b) => b[metric] - a[metric]);
+    copy.sort((a, b) => b[metric] - a[metric]);//Sort the copy of the diary entries in descending order based on the current metric
     entries = copy;
   }
+  //Map each diary entry to a DayBloom object, passing in the entry, its index, the total number of entries, and the range of the metric
   blooms = entries.map((entry, i) => new DayBloom(entry, i, entries.length, range));
 }
 
@@ -133,7 +140,7 @@ function drawHub() {
   strokeWeight(1);
   circle(0, 0, hubSize);
 
-  let sweep = map(millis() % 7000, 0, 7000, 0, TWO_PI) - HALF_PI;
+  let sweep = map(millis() % 7000, 0, 7000, 0, TWO_PI) - HALF_PI; //Map to get Sweep angle for the rotating line
   rotate(sweep);
   stroke(0, 0, 100, 60);
   line(hubSize / 2, 0, 150, 0);
@@ -145,7 +152,8 @@ function drawHub() {
   text(`avg ${metric}\n${nf(avg, 1, 1)}`, width / 2, height / 2);
 }
 
-function drawSparks() {
+function drawSparks() {//Call each spark as 's' and update its position, velocity, and life. 
+  //Draw the spark as a point with a color based on its hue and life. Remove sparks that have no life left.
   sparks.forEach((s) => {
     s.x += s.vx;
     s.y += s.vy;
@@ -155,7 +163,8 @@ function drawSparks() {
     strokeWeight(3);
     point(s.x, s.y);
   });
-  sparks = sparks.filter((s) => s.life > 0);
+  sparks = sparks.filter((s) => s.life > 0);//filter out sparks that have no life left. 
+  //If the life of a spark is greater than 0, it will be kept in the sparks array; otherwise, it will be removed.
 }
 
 function burst(bloom) {
@@ -189,7 +198,7 @@ function playDay(bloom) {
 }
 
 function playWeek() {
-  blooms.forEach((bloom, i) => {
+  blooms.forEach((bloom, i) => {//Play each bloom in sequence with a delay based on its index, calling playDay and burst for each bloom
     setTimeout(() => {
       spotlight = i;
       playDay(bloom);
@@ -199,8 +208,10 @@ function playWeek() {
 }
 
 function mousePressed() {
-  let clicked = blooms.filter((b) => b.contains(mouseX, mouseY));
-  if (clicked.length > 0) {
+  let clicked = blooms.filter((b) => b.contains(mouseX, mouseY));//contains() checks if the mouse is within the bounds of the bloom
+  //and filter() returns an array of blooms that contain the mouse position
+  //if it returns false, it will be filtered out and not included in the clicked array
+  if (clicked.length > 0) {//Calling functions of sound and burst when clicking specific flower
     startSound();
     playDay(clicked[0]);
     burst(clicked[0]);
@@ -208,15 +219,15 @@ function mousePressed() {
 }
 
 function keyPressed() {
-  if (key === "s") {
-    sorted = !sorted;
-    buildBlooms();
+  if (key === "s") {//Sort the blooms by the selected metric when pressing's' and buildBlooms to update the visualization
+    sorted = !sorted; //sort from biggest to smallest when pressing 's'
+    buildBlooms();//Toggle sorting of blooms when pressing 's'
   } else if (key === "p") {
     startSound();
-    playWeek();
+    playWeek();//Play the week when pressing 'p'
   } else if (key >= "1" && key <= "4") {
-    metric = Object.keys(diary.units)[int(key) - 1];
-    metricMenu.selected(metric);
+    metric = Object.keys(diary.units)[int(key) - 1];//Change the metric when pressing keys 1-4
+    metricMenu.selected(metric);//metricMenu is a dropdown menu that allows the user to select a metric to visualize
     buildBlooms();
   }
 }
@@ -226,15 +237,15 @@ class DayBloom {
     this.entry = entry;
     this.mood = diary.moods[entry.mood];
     this.angle = map(index, 0, total, 0, TWO_PI) - HALF_PI;
-    this.x = width / 2 + cos(this.angle) * 200;
-    this.y = height / 2 + sin(this.angle) * 200;
+    this.x = width / 2 + cos(this.angle) * 200;//Position the bloom in a circular layout around the center of the canvas
+    this.y = height / 2 + sin(this.angle) * 200;//Position the bloom in a circular layout around the center of the canvas
     this.size = map(entry[metric], range.min, range.max, 35, 95);
     this.petals = entry.coffee + 3;
     this.seed = random(1000);
     this.grow = 0;
   }
 
-  update() {
+  update() {//Update the growth of the bloom using linear interpolation to create a smooth transition effect
     this.grow = lerp(this.grow, 1, 0.08);
   }
 
@@ -253,11 +264,11 @@ class DayBloom {
       let wobble = noise(this.seed + cos(a), this.seed + sin(a), frameCount * 0.01);
       let petal = abs(sin(a * this.petals / 2));
       let r = this.size * this.grow * (0.5 + petal * 0.5) * (0.8 + wobble * 0.4);
-      vertex(cos(a) * r, sin(a) * r);
+      vertex(cos(a) * r, sin(a) * r);//Draw the petals of the flower using polar coordinates and noise for the effect of wobble
     }
     endShape(CLOSE);
 
-    if (this.entry.sleep >= diary.goals.sleep) {
+    if (this.entry.sleep >= diary.goals.sleep) { //If the sleep goal is met, draw a circlearound the flower
       noFill();
       stroke(0, 0, 100, 60);
       circle(0, 0, this.size * 1.3 * this.grow);
