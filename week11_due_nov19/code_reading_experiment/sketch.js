@@ -31,9 +31,8 @@ const diary = {
   ]
 };
 
-//Global variables for the visualization
 const baseFreq = 220;
-const scale = [1, 9 / 8, 5 / 4, 4 / 3, 3 / 2, 5 / 3, 15 / 8, 2];//Musical scale ratios?
+const scale = [1, 9 / 8, 5 / 4, 4 / 3, 3 / 2, 5 / 3, 15 / 8, 2];
 
 let blooms = [];
 let sparks = [];
@@ -42,11 +41,11 @@ let sorted = false;
 let spotlight = 0;
 let osc;
 let caption;
-let metricMenu;//Create a dropdown menu for selecting the metric to visualize
+let metricMenu;
 
 function setup() {
   createCanvas(600, 600);
-  colorMode(HSB, 360, 100, 100, 100);
+  colorMode(HSB, 360, 100, 100, 100);// some funtion
 
   createElement("h2", `${diary.title} (${diary.collected})`);//Create titles
 
@@ -62,23 +61,23 @@ function setup() {
     buildBlooms();
   });
 
-  caption = createP("");//initalize
+  caption = createP("");
 
   osc = new p5.Oscillator("triangle"); //Oscillator is a wave generator that produces sound waves. 
   //The "triangle" argument specifies the waveform type, which is a triangle wave in this case.
   osc.amp(0);
 
   buildBlooms();
-
+// geratanvi: automatically moves the spotlight from one bloom to another in every 2.5 seconds, I think the % makes sure it starts again from the first bloom instead of going past the end of the array. 
   setInterval(() => {
     spotlight = (spotlight + 1) % blooms.length;
   }, 2500); //change spotlight every 2.5s
 }
-
+//geratanvi: i understand this as main animation loop 
 function draw() {
   background(230, 30, 12);
 
-  drawHub();
+  drawHub();// some function
 
   blooms.forEach((bloom, i) => {
     bloom.update();
@@ -86,7 +85,7 @@ function draw() {
   });
 
   drawSparks();
-
+//geratanvi: when the mouse moves over another bloom, that one takes priority and its information gets displayed instead.
   let shown = blooms[spotlight];
   let hovered = blooms.find((b) => b.contains(mouseX, mouseY));
   if (hovered) {
@@ -95,8 +94,7 @@ function draw() {
   caption.html(shown.entry.day + ": " + shown.entry[metric] + " " + diary.units[metric]);
 }
 
-function buildBlooms() {// Create DayBloom objects for each diary entry, using the current metric and sorting if necessary.
-  //It's constructed by mapping each diary entry to a DayBloom object
+function buildBlooms() {
   let range = metricRange(metric);
   let entries = diary.days;
   if (sorted) {
@@ -111,7 +109,7 @@ function buildBlooms() {// Create DayBloom objects for each diary entry, using t
   blooms = entries.map((entry, i) => new DayBloom(entry, i, entries.length, range));
 }
 
-function metricRange(key) {
+function metricRange(key) { //@nefelih takes in a key (what data point in the days object it wants to access) and returns the minimum and maximum steps days
   let values = diary.days.map((d) => d[key]);
   return { min: min(values), max: max(values) };
 }
@@ -129,7 +127,7 @@ function drawHub() {
   push();
   translate(width / 2, height / 2);
 
-  blooms.forEach((b) => {
+  blooms.forEach((b) => { //@nefelih adjust the stroke of each bloom based on mood and the weight on sleep
     stroke(b.mood.hue, 40, 80, 40);
     strokeWeight(map(b.entry.sleep, 4, 10, 0.5, 6));
     line(0, 0, b.x - width / 2, b.y - height / 2);
@@ -152,22 +150,20 @@ function drawHub() {
   text(`avg ${metric}\n${nf(avg, 1, 1)}`, width / 2, height / 2);
 }
 
-function drawSparks() {//Call each spark as 's' and update its position, velocity, and life. 
-  //Draw the spark as a point with a color based on its hue and life. Remove sparks that have no life left.
+function drawSparks() {
   sparks.forEach((s) => {
     s.x += s.vx;
     s.y += s.vy;
-    s.vy += 0.05;
+    s.vy += 0.05; //changing position
     s.life -= 2;
     stroke(s.hue, 50, 100, s.life);
     strokeWeight(3);
-    point(s.x, s.y);
+    point(s.x, s.y);//drawing dots
   });
-  sparks = sparks.filter((s) => s.life > 0);//filter out sparks that have no life left. 
-  //If the life of a spark is greater than 0, it will be kept in the sparks array; otherwise, it will be removed.
+  sparks = sparks.filter((s) => s.life > 0);
 }
 
-function burst(bloom) {
+function burst(bloom) { //@nefelih creates particle effects "sparks"
   let count = (bloom.entry.coffee + 1) * 8;
   for (let i = 0; i < count; i++) {
     sparks.push({
@@ -208,10 +204,8 @@ function playWeek() {
 }
 
 function mousePressed() {
-  let clicked = blooms.filter((b) => b.contains(mouseX, mouseY));//contains() checks if the mouse is within the bounds of the bloom
-  //and filter() returns an array of blooms that contain the mouse position
-  //if it returns false, it will be filtered out and not included in the clicked array
-  if (clicked.length > 0) {//Calling functions of sound and burst when clicking specific flower
+  let clicked = blooms.filter((b) => b.contains(mouseX, mouseY));
+  if (clicked.length > 0) {
     startSound();
     playDay(clicked[0]);
     burst(clicked[0]);
@@ -219,20 +213,20 @@ function mousePressed() {
 }
 
 function keyPressed() {
-  if (key === "s") {//Sort the blooms by the selected metric when pressing's' and buildBlooms to update the visualization
-    sorted = !sorted; //sort from biggest to smallest when pressing 's'
-    buildBlooms();//Toggle sorting of blooms when pressing 's'
+  if (key === "s") {
+    sorted = !sorted;
+    buildBlooms();
   } else if (key === "p") {
     startSound();
-    playWeek();//Play the week when pressing 'p'
+    playWeek();
   } else if (key >= "1" && key <= "4") {
-    metric = Object.keys(diary.units)[int(key) - 1];//Change the metric when pressing keys 1-4
-    metricMenu.selected(metric);//metricMenu is a dropdown menu that allows the user to select a metric to visualize
+    metric = Object.keys(diary.units)[int(key) - 1];
+    metricMenu.selected(metric);
     buildBlooms();
   }
 }
 
-class DayBloom {
+class DayBloom { //@nefelih an object/class DayBloom constructed in buildBloom function
   constructor(entry, index, total, range) {
     this.entry = entry;
     this.mood = diary.moods[entry.mood];
@@ -245,11 +239,11 @@ class DayBloom {
     this.grow = 0;
   }
 
-  update() {//Update the growth of the bloom using linear interpolation to create a smooth transition effect
+  update() {
     this.grow = lerp(this.grow, 1, 0.08);
   }
 
-  display(isSpotlit) {
+  display(isSpotlit) { //@nefelih if the mouse hovers over the bloom, have the bloom "bloom"
     let lit = isSpotlit || this.contains(mouseX, mouseY);
 
     push();
@@ -268,7 +262,7 @@ class DayBloom {
     }
     endShape(CLOSE);
 
-    if (this.entry.sleep >= diary.goals.sleep) { //If the sleep goal is met, draw a circlearound the flower
+    if (this.entry.sleep >= diary.goals.sleep) {
       noFill();
       stroke(0, 0, 100, 60);
       circle(0, 0, this.size * 1.3 * this.grow);
@@ -281,7 +275,7 @@ class DayBloom {
     text(this.entry.day, this.x, this.y);
   }
 
-  contains(mx, my) {
+  contains(mx, my) { //@nefelih function returning if the mouse is within the area of the bloom
     return dist(mx, my, this.x, this.y) < this.size * 0.6;
   }
 }
