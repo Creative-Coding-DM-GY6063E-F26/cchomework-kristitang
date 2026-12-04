@@ -1,0 +1,24 @@
+body {
+  text-align: center;
+}
+
+canvas {
+  display: block;
+  margin: 0 auto;
+  border: 1px solid black;
+}
+
+/* all stickers in one row; they shrink to fit if the window is narrow */
+#tray {
+  display: flex;
+  justify-content: center;
+}
+
+#tray img {
+  flex: 1;
+  min-width: 0;
+  max-width: 60px;
+  height: 60px;
+  object-fit: contain;
+  cursor: pointer;
+}
