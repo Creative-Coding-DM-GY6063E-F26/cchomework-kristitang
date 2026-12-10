@@ -13,6 +13,9 @@ let canvas;
 let resultText; // a <p> under the canvas where we show messages and results
 let brushSize = 12;
 
+
+
+
 // In p5 2, `async setup()` + `await` replaces preload().
 // draw() won't start until setup() has finished, so the model is ready by then.
 async function setup() {
@@ -20,6 +23,7 @@ async function setup() {
   background(255);
 
   classifier = await ml5.imageClassifier(imageModelURL + 'model.json');
+
 
   // buttons: nothing is classified until you click "Classify"
   let classifyButton = createButton('Classify');
