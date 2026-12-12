@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>p5-opencv: color tracking</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/p5@2.4.0/lib/p5.min.js"></script>
+
+    <!--
+      OpenCV.js 4.12: the official opencv.org build, served by the jsDelivr CDN
+      (about 2.5 MB compressed; browsers cache it after the first visit).
+      "async" lets the page show while the file downloads. p5 waits for the
+      download before it calls setup(), so `cv` is defined by then.
+      To work offline, download this file into the project and change the src.
+    -->
+    <script async src="https://cdn.jsdelivr.net/npm/@techstark/opencv-js@4.12.0-release.1/dist/opencv.js"></script>
+</head>
+<body>
+    <main>
+        <script src="sketch.js"></script>
+        <p class="hint">
+            Click a colored object in the left video to track it.
+            Arrow keys &uarr;/&darr; change the hue tolerance.
+        </p>
+    </main>
+</body>
+</html>
