@@ -52,6 +52,7 @@ async function setup() {
   createButton("set FAR").parent("controls").mousePressed(() => saveDistance("farKey"));
   createButton("set NEAR").parent("controls").mousePressed(() => saveDistance("nearKey"));
   makeFloorControls();
+  createButton("open projector window").parent("controls").mousePressed(() => window.open("projection.html", "projector", "width=900,height=600"));
 
   if (typeof cv === "undefined") return;
   await new Promise((resolve) => cv.then(() => resolve()));
@@ -73,7 +74,9 @@ function draw() {
   }
 
   findChairs();
+  chairs = steadyChairs(chairs);
   updateCloseness();
+  updateGrowth();
 
   image(video, 0, 0, W * VIEW, H * VIEW);
   image(maskImg, W * VIEW, 0, W * VIEW, H * VIEW);
@@ -150,7 +153,6 @@ function assignChairs(found) {
     let i = lastSeen[1] && (!lastSeen[0] || gap(p, 1) < gap(p, 0)) ? 1 : 0;
     chairs[i] = p;
   }
-  chairs.forEach((c, i) => { if (c) lastSeen[i] = c; });
 }
 
 // Chairs that touch make one blob. It counts as both of them if they were
@@ -220,7 +222,7 @@ function drawCloseness() {
   textAlign(LEFT, BASELINE);
   let now = touching ? "touching" : a && b ? nf(gapBetween(a, b), 0, 1) + " " + unit() : "-";
   let { far, near } = limits();
-  text(`closeness ${closeness.toFixed(2)}   distance ${now}   (far ${far}, near ${near})`, 10, y - 8);
+  text(`closeness ${closeness.toFixed(2)}   together ${together.toFixed(2)}   distance ${now}   (far ${far}, near ${near})`, 10, y - 8);
 }
 
 function drawChairs() {
