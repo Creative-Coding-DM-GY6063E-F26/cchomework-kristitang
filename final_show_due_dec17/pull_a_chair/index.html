@@ -3,20 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>The Ground Between Us: red chair tracking</title>
+  <title>Pull a Chair: red chair tracking</title>
   <style>
     body { margin: 0; padding: 16px; background: #111; color: #ddd; font: 14px sans-serif; }
+    #page { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+    #room canvas { border: 1px solid #333; }
+    #room p { color: #999; font-size: 12px; margin: 6px 0 0; }
     #controls { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 12px; align-items: center; }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/p5@2.4.0/lib/p5.min.js"></script>
   <script async src="https://cdn.jsdelivr.net/npm/@techstark/opencv-js@4.12.0-release.1/dist/opencv.js"></script>
 </head>
 <body>
-  <main id="view"></main>
+  <div id="page">
+    <main id="view"></main>
+    <div id="room"></div>
+  </div>
   <div id="controls"></div>
   <script src="floor.js"></script>
-  <script src="growth.js"></script>
+  <script src="messenger.js"></script>
   <script src="steady.js"></script>
+  <script src="story.js"></script>
+  <script src="preview.js"></script>
   <script src="sketch.js"></script>
 </body>
 </html>

@@ -11,7 +11,10 @@ const STILL = 5;       // movement (camera pixels) that still counts as holding 
 const GLIDE = 0.15;    // seconds to glide to the new spot
 const HOLD = 3;        // seconds to remember a chair that disappears
 
+const SURE = 0.5;      // seconds red must stay visible before it counts as a chair (ignores glints)
+
 let tracks = [null, null];
+let seenFor = [0, 0];  // how long each chair has been visible without a break
 
 // takes this frame's chairs, gives back calm ones
 function steadyChairs(seen) {
@@ -19,10 +22,13 @@ function steadyChairs(seen) {
 
   tracks = tracks.map((t, i) => {
     let now = seen[i];
+    seenFor[i] = now ? seenFor[i] + dt : 0;
     if (!t) {
-      // a new chair shows up right away
-      return now ? { ...now, goal: now, last: now, stillFor: 0, goneFor: 0 } : null;
+      // a new chair shows up once we are sure it is not a glint
+      return now && seenFor[i] >= SURE ? { ...now, goal: now, last: now, stillFor: 0, goneFor: 0 } : null;
     }
+    // a chair that was gone is only back once we are sure, too
+    if (now && t.goneFor > 0 && seenFor[i] < SURE) now = null;
     if (!now) {
       t.goneFor += dt;
       t.stillFor = 0;

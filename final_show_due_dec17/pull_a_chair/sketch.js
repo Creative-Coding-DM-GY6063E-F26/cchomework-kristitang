@@ -1,5 +1,5 @@
 /*
- * The Ground Between Us: step 1, find the two red chairs
+ * Pull a Chair: step 1, find the two red chairs
  * Based on the class p5-opencv example (week15 recap/addendum).
  *
  * Left: camera with the two chairs marked. Right: the red mask
@@ -14,7 +14,7 @@
 
 const W = 320; // size OpenCV works on
 const H = 240;
-const VIEW = 1.5; // how much bigger it is drawn
+const VIEW = 1.25; // how much bigger it is drawn
 
 let video;
 let maskImg;
@@ -33,6 +33,9 @@ let closeness = 0; // 0..1, smoothed: the visuals will use this
 let target = 0; // closeness before smoothing
 let missingFor = 0; // seconds since both chairs were last seen
 let touching = false; // the two chairs read as one red shape
+let ignored = loadIgnored(); // pixels that are red even with no chairs: never counted
+let learnIgnored = false;
+let tuning = []; // the sliders, hidden until "show settings"
 
 async function setup() {
   createCanvas(W * VIEW * 2, H * VIEW).parent("view");
@@ -53,6 +56,19 @@ async function setup() {
   createButton("set NEAR").parent("controls").mousePressed(() => saveDistance("nearKey"));
   makeFloorControls();
   createButton("open projector window").parent("controls").mousePressed(() => window.open("projection.html", "projector", "width=900,height=600"));
+  createButton("no chairs now: ignore the red I see").parent("controls").mousePressed(() => (learnIgnored = true));
+  createButton("stop ignoring").parent("controls").mousePressed(() => {
+    ignored = null;
+    localStorage.removeItem("ignoredRed");
+  });
+  tuning.forEach((t) => t.hide());
+  let open = false;
+  let toggle = createButton("show settings").parent("controls");
+  toggle.mousePressed(() => {
+    open = !open;
+    tuning.forEach((t) => (open ? t.show() : t.hide()));
+    toggle.html(open ? "hide settings" : "show settings");
+  });
 
   if (typeof cv === "undefined") return;
   await new Promise((resolve) => cv.then(() => resolve()));
@@ -64,6 +80,7 @@ function draw() {
   background(30);
   fill(255);
   noStroke();
+  drawRoom(); // the animation preview, from preview.js
 
   // a camera that is still starting has no frames yet
   let waiting = video.elt.readyState !== undefined && video.elt.readyState < 2;
@@ -108,6 +125,24 @@ function findChairs() {
   let kernel = cv.getStructuringElement(cv.MORPH_ELLIPSE, new cv.Size(9, 9));
   cv.morphologyEx(mask, mask, cv.MORPH_CLOSE, kernel);
 
+  if (learnIgnored) {
+    // remember what is red right now, with a margin around it
+    let grown = new cv.Mat();
+    let margin = cv.getStructuringElement(cv.MORPH_ELLIPSE, new cv.Size(15, 15));
+    cv.dilate(mask, grown, margin);
+    ignored = new Uint8Array(grown.data);
+    grown.delete();
+    margin.delete();
+    saveIgnored();
+    learnIgnored = false;
+    tracks = [null, null];
+    lastSeen = [null, null];
+  }
+  if (ignored) {
+    let px = mask.data;
+    for (let i = 0; i < px.length; i++) if (ignored[i]) px[i] = 0;
+  }
+
   cv.findContours(mask, contours, hierarchy, cv.RETR_EXTERNAL, cv.CHAIN_APPROX_SIMPLE);
 
   let found = [];
@@ -129,6 +164,17 @@ function findChairs() {
   showMask(mask);
 
   [frame, rgb, hsv, low, high, mask, kernel, contours, hierarchy].forEach((m) => m.delete());
+}
+
+function saveIgnored() {
+  let text = "";
+  for (let v of ignored) text += v ? "1" : "0";
+  localStorage.setItem("ignoredRed", text);
+}
+
+function loadIgnored() {
+  let text = localStorage.getItem("ignoredRed");
+  return text && text.length === W * H ? Uint8Array.from(text, (c) => Number(c)) : null;
 }
 
 function inHueRange(hsv, from, to, out) {
@@ -298,6 +344,7 @@ function makeSlider(key, label, lowest, highest, start) {
     localStorage.setItem(key, slider.value());
   });
   sliders[key] = slider;
+  tuning.push(holder);
 }
 
 // p5 video -> OpenCV image
